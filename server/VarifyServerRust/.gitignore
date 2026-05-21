@@ -1,0 +1,34 @@
+/target
+.env
+
+# 编译产物和依赖
+/target/
+**/*.rs.bk
+*.pdb
+*.dSYM
+*.rlib
+
+# IDE 和编辑器文件
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.rs.bk
+
+# 环境变量文件（包含敏感信息）
+.env
+.env.local
+.env.*.local
+
+# 日志文件
+*.log
+
+# 操作系统生成文件
+.DS_Store
+Thumbs.db
+
+# Cargo 锁文件（库项目建议忽略，可执行项目建议提交）
+# 你的项目是服务端可执行程序，建议提交 Cargo.lock 来锁定依赖版本
+# 所以这里不忽略 Cargo.lock，但如果你希望忽略也可以取消下面这行注释：
+# Cargo.lock

@@ -1,0 +1,2 @@
+[env]
+PROTOC = "F:/Environment/vcpkg/vcpkg/installed/x64-windows/tools/protobuf/protoc.exe"
