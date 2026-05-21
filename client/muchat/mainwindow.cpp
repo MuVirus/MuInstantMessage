@@ -23,15 +23,10 @@ MainWindow::MainWindow(QWidget *parent)
     _loginDialog->setWindowFlags(Qt::Widget | Qt::FramelessWindowHint);
     setCentralWidget(_loginDialog);
     _loginDialog->show();
-    // 3、添加注册对话框（默认隐藏）
-    _registerDialog = new RegisterDialog(this);
-    _registerDialog->setWindowFlags(Qt::Widget | Qt::FramelessWindowHint);
-    _registerDialog->hide();
     // === 连接信号槽
     // 登录界面->注册界面
     connect(_loginDialog, &LoginDialog::switchRegister, this, &MainWindow::SlotSwitchReg);
-    // 注册界面->登录界面
-    connect(_registerDialog, &RegisterDialog::swtichLogin, this, &MainWindow::SlotSwitchLogin);
+
 }
 
 MainWindow::~MainWindow()
@@ -47,15 +42,29 @@ MainWindow::~MainWindow()
 
 void MainWindow::SlotSwitchReg()
 {
+    _registerDialog = new RegisterDialog(this);
+    _registerDialog->setWindowFlags(Qt::Widget | Qt::FramelessWindowHint);
+    _registerDialog->hide();
     setCentralWidget(_registerDialog);
+
     _loginDialog->hide();
     _registerDialog->show();
+
+    // 注册界面->登录界面
+    connect(_registerDialog, &RegisterDialog::swtichLogin, this, &MainWindow::SlotSwitchLogin);
 }
 
 // tips: 有问题
 void MainWindow::SlotSwitchLogin()
 {
+    _loginDialog = new LoginDialog(this);
+    _loginDialog->setWindowFlags(Qt::Widget | Qt::FramelessWindowHint);
+    _loginDialog->hide();
     setCentralWidget(_loginDialog);
+
     _registerDialog->hide();
     _loginDialog->show();
+
+    // 登录界面->注册界面
+    connect(_loginDialog, &LoginDialog::switchRegister, this, &MainWindow::SlotSwitchReg);
 }

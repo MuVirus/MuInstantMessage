@@ -3,8 +3,44 @@
 #include "common/singleton.h"
 #include "network/httpConnection.h"
 #include "network/varifyGrpcClient.h"
+#include "network/statusGrpcClient.h"
 #include "database/pgManager.h"
 #include "config/configManager.h"
+
+/**
+ * @brief Json通用响应
+ * @param conn
+ * @param root
+ */
+void LogicSystem::jsonResponse(std::shared_ptr<HttpConnection> conn, Json::Value& root) {
+	std::string jsonStr = root.toStyledString();
+	beast::ostream(conn->_response.body()) << jsonStr;
+}
+/**
+ * @brief Json错误响应
+ * @param conn http连接
+ * @param code 错误码
+ */
+void LogicSystem::errorResponse(std::shared_ptr<HttpConnection> conn, ErrorCodes code) {
+	Json::Value root;
+	root["error"] = code;
+	jsonResponse(conn, root);
+}
+/**
+ * @brief 解析Json数据请求
+ * @param conn
+ * @param out
+ */
+bool LogicSystem::parseRequest(std::shared_ptr<HttpConnection> conn, Json::Value& out) {
+	std::string bodyStr = beast::buffers_to_string(conn->_request.body().data());
+	Json::Reader reader;
+	bool parse_success = reader.parse(bodyStr, out);
+	if (!parse_success) {
+		errorResponse(conn, ErrorCodes::Error_Json);
+		return false;
+	}
+	return true;
+}
 
 LogicSystem::LogicSystem() {
 	// 注册Http Get请求路由
@@ -21,23 +57,11 @@ LogicSystem::LogicSystem() {
 		}
 	});
 	// 注册Post请求路由(json)
-	registerPost("/get_varifycode", [](std::shared_ptr<HttpConnection> connection) {
-		// 获取请求体body，转换成字符串
-		auto body_str = beast::buffers_to_string(connection->_request.body().data());
-
-		Json::Value root;
+	registerPost("/get_varifycode", [this](std::shared_ptr<HttpConnection> connection) {
 		Json::Value src_root;
-		Json::Reader reader;
-		// 解析成Json类型
-		// src_root : 解析后
-		// root : 响应
-		// 结构: {"error" : "xxx" , "email" : "xxx"}
-		bool parse_success = reader.parse(body_str, src_root);
-		if (!parse_success) {
-			root["error"] = ErrorCodes::Error_Json;
-			std::string jsonStr = root.toStyledString();
-			beast::ostream(connection->_response.body())
-				<< jsonStr;
+		Json::Value root;
+		// 获取请求体body，转换成字符串
+		if (!parseRequest(connection, src_root)) {
 			return;
 		}
 
@@ -48,11 +72,9 @@ LogicSystem::LogicSystem() {
 		GetVarifyResp resp = Singleton<VarifyGrpcClient>::getInstance().GetVarifyCode(email);
 
 		root["error"] = resp.error();
-		//root["error"] = 0;
 		root["email"] = src_root["email"];
-		std::string jsonStr = root.toStyledString();
-		beast::ostream(connection->_response.body())
-			<< jsonStr;
+
+		jsonResponse(connection, root);
 		});
 	// 用户注册
 	registerPost("/user_register", [](std::shared_ptr<HttpConnection> httpConnection) {
@@ -94,7 +116,7 @@ LogicSystem::LogicSystem() {
 			beast::ostream(httpConnection->_response.body()) << jsonStr;
 			return;
 		}
-		// tips: 也可以加一个密码格式的正确(安全)
+		// tips: 也可以加一个格式的正确(安全)
 
 		// === 验证码部分
 		try {
@@ -127,7 +149,7 @@ LogicSystem::LogicSystem() {
 		} 
 
 		// PgSQL创建用户(管理类: 逻辑)
-		int uid = Singleton<PgManager>::getInstance().RegUser(name, email, pass);
+		int uid = Singleton<PgManager>::getInstance().regUser(name, email, pass);
 		std::cout << "uid: " << uid << std::endl;
 		if (uid == 0) {
 			std::cerr << "user or email exist" << std::endl;
@@ -146,6 +168,65 @@ LogicSystem::LogicSystem() {
 
 		root["error"] = ErrorCodes::Success;
 		root["uid"] = uid;
+		std::string jsonStr = root.toStyledString();
+		beast::ostream(httpConnection->_response.body())
+			<< jsonStr;
+		});
+	// 用户登录
+	registerPost("/user_login", [this](std::shared_ptr<HttpConnection> httpConnection) {
+		Json::Value root;
+		Json::Value src_root;
+		// 解析请求体Json数据：获取请求体body, 转换成字符串, 判断是不是json数据
+		if (!parseRequest(httpConnection, src_root)) {
+			return;
+		}
+		// 获取值
+		auto name = src_root["name"].asString();
+		auto pass = src_root["pass"].asString();
+		// 判断控制
+		if (name.empty()) {
+			errorResponse(httpConnection, ErrorCodes::UserNameValid);
+			return;
+		}
+		if (pass.empty()) {
+			errorResponse(httpConnection, ErrorCodes::PasswdErr);
+			return;
+		}
+
+		// tips: 判断是否符合要求
+		 
+		// tips: 可以先通过缓存判断用户名密码无误
+		
+		
+		// 判断是用户名还是邮箱
+		boost::regex emailExpr(R"((\w+)(\.|_)?(\w*)@(\w+)(\.(\w+))+)");
+		bool emailMatch = boost::regex_match(name, emailExpr);
+		// 查询数据库用户名/邮箱与密码是否匹配(直接通知"用户名/邮箱或者密码"错误即可)
+		// tips: 可以让password加密与数据库密码进行匹配
+		UserInfo userInfo{};
+		bool is_success{ false };
+		if (emailMatch) {	// 邮箱
+			is_success = Singleton<PgManager>::getInstance().checkPwdFromEmail(name, pass, userInfo);
+		}
+		else {
+			is_success = Singleton<PgManager>::getInstance().checkPwdFromName(name, pass, userInfo);
+		}
+		if (!is_success) {
+			errorResponse(httpConnection, ErrorCodes::PasswdErr);
+			return;
+		}
+		
+		// 通过StateServer获取ChatServer的address与token
+		GetChatServerResp resp = Singleton<StatusGrpcClient>::getInstance().GetChatServer(userInfo.uid);
+		if (resp.error()) {
+			errorResponse(httpConnection, static_cast<ErrorCodes>(resp.error()));
+			return;
+		}
+		
+		// 返回json响应体
+		root["address"] = resp.host() + ":" + resp.port();
+		root["token"] = resp.token();
+		root["error"] = ErrorCodes::Success;
 		std::string jsonStr = root.toStyledString();
 		beast::ostream(httpConnection->_response.body())
 			<< jsonStr;

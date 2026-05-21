@@ -25,11 +25,13 @@ extern std::function<void(QWidget *)> repolish;
 enum ReqId {
     ID_GET_VARIFY_CODE = 1001, // 获取验证码
     ID_REG_USER = 1002, // 注册用户
+    ID_LOG_USER = 1003, // 登录用户
 };
 
 // 请求的模块
 enum Modules {
     REGISTER_MOD = 0,   // 注册
+    LOGIN_MOD = 1 // 登录
 };
 
 // 错误码
@@ -42,12 +44,12 @@ enum ErrorCodes {
 // 标签错误码
 enum TipErr{
     TIP_SUCCESS = 0,
-    TIP_EMAIL_ERR = 1,
-    TIP_PWD_ERR = 2,
-    TIP_CONFIRM_ERR = 3,
-    TIP_PWD_CONFIRM = 4,
-    TIP_VARIFY_ERR = 5,
-    TIP_USER_ERR = 6
+    TIP_EMAIL_ERR = 1,  // 邮箱
+    TIP_PWD_ERR = 2,    // 密码
+    TIP_CONFIRM_ERR = 3,    // 确认密码valid
+    TIP_PWD_CONFIRM = 4,    // 密码确认
+    TIP_VARIFY_ERR = 5, // 验证
+    TIP_USER_ERR = 6,    // 用户名
 };
 
 #endif // GLOBAL_H

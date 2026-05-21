@@ -121,3 +121,97 @@ int PgDao::regUserTransaction(const std::string& name, const std::string& email,
 		return -1;
 	}
 }
+
+bool PgDao::checkPwdFromName(const std::string& name, const std::string& pwd, UserInfo& info) {
+	auto conn = _pool->getConn();
+	if (!conn) {
+		// tips: 这里也应该回收conn的，但是这里没有输出错误码，不好判断
+		std::cerr << "[PgDao] Failed to get connection from pool." << std::endl;
+		return false;
+	}
+	try {
+		pqxx::work txn(*conn);
+		auto result = txn.exec_params(
+			"SELECT uid, name, email, pwd FROM users WHERE name = $1",
+			name
+		);
+		if (result.empty()) {
+			_pool->returnConn(std::move(conn));
+			return false;
+		}
+
+		auto row = result[0];
+		std::string dbPwd = row["pwd"].as<std::string>();
+
+		if (dbPwd != pwd) {
+			_pool->returnConn(std::move(conn));
+			return false;
+		}
+
+		info.uid = row["uid"].as<int>();
+		info.name = row["name"].as<std::string>();
+		info.email = row["email"].as<std::string>();
+		info.pwd = row["pwd"].as<std::string>();
+
+		_pool->returnConn(std::move(conn));
+		return true;
+	}
+	catch (const pqxx::sql_error& error) {
+		std::cerr << "[PgDAO] PgSQL err: " << error.what() <<
+			", was query: " << error.query() << std::endl;
+		_pool->returnConn(std::move(conn));
+		return -1;
+	}
+	catch (const std::exception& error) {
+		std::cerr << "[PgDAO] err: " << error.what() << std::endl;
+		_pool->returnConn(std::move(conn));
+		return -1;
+	}
+}
+
+bool PgDao::checkPwdFromEmail(const std::string& email, const std::string& pwd, UserInfo& info) {
+	auto conn = _pool->getConn();
+	if (!conn) {
+		// tips: 这里也应该回收conn的，但是这里没有输出错误码，不好判断
+		std::cerr << "[PgDao] Failed to get connection from pool." << std::endl;
+		return false;
+	}
+	try {
+		pqxx::work txn(*conn);
+		auto result = txn.exec_params(
+			"SELECT uid, name, email, pwd FROM users WHERE email = $1",
+			email
+		);
+		if (result.empty()) {
+			_pool->returnConn(std::move(conn));
+			return false;
+		}
+
+		auto row = result[0];
+		std::string dbPwd = row["pwd"].as<std::string>();
+
+		if (dbPwd != pwd) {
+			_pool->returnConn(std::move(conn));
+			return false;
+		}
+
+		info.uid = row["uid"].as<int>();
+		info.name = row["name"].as<std::string>();
+		info.email = row["email"].as<std::string>();
+		info.pwd = row["pwd"].as<std::string>();
+
+		_pool->returnConn(std::move(conn));
+		return true;
+	}
+	catch (const pqxx::sql_error& error) {
+		std::cerr << "[PgDAO] PgSQL err: " << error.what() <<
+			", was query: " << error.query() << std::endl;
+		_pool->returnConn(std::move(conn));
+		return -1;
+	}
+	catch (const std::exception& error) {
+		std::cerr << "[PgDAO] err: " << error.what() << std::endl;
+		_pool->returnConn(std::move(conn));
+		return -1;
+	}
+}

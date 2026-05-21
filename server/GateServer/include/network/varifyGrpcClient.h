@@ -16,9 +16,9 @@ using message::VarifyService;
  * 
  * @detail 这里好像就只是为了给VarifySerivce服务的，不是通用的RPC连接池
  */
-class RPCConPool {
+class VarifyGrpcConPool {
 public:
-	RPCConPool(std::string host, std::string port, std::size_t poolSize = std::thread::hardware_concurrency())
+	VarifyGrpcConPool(std::string host, std::string port, std::size_t poolSize = std::thread::hardware_concurrency())
 		: _poolSize(poolSize), _host(host), _port(port), _stop(false)
 	{
 		// 连接成RPC链接
@@ -29,7 +29,7 @@ public:
 			_connections.push(VarifyService::NewStub(channel));
 		}
 	}
-	~RPCConPool() {
+	~VarifyGrpcConPool() {
 		std::lock_guard<std::mutex> lock(_mutex);
 		stop();
 	}
@@ -104,5 +104,5 @@ public:
 	GetVarifyResp GetVarifyCode(std::string email);
 private:
 	std::unique_ptr<VarifyService::Stub> _stub;
-	std::unique_ptr<RPCConPool> _conn;
+	std::unique_ptr<VarifyGrpcConPool> _conn;
 };

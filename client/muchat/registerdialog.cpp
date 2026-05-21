@@ -102,11 +102,15 @@ void RegisterDialog::initHttpHandlers()
 void RegisterDialog::on_confirm_button_clicked()
 {
     // ===检查输入框是否正确
-    checkUserValid();
-    checkEmailValid();
-    checkPasswordValid();
-    checkConfirmValid();
-    checkVarifyValid();
+    if(!(checkUserValid() &&
+         checkEmailValid() &&
+         checkPasswordValid() &&
+         checkConfirmValid() &&
+         checkVarifyValid()
+          )) {
+        return;
+    }
+
     // ===将数据打包成json格式发送
     QJsonObject jsonObj;
     jsonObj["name"] = ui->user_edit->text();

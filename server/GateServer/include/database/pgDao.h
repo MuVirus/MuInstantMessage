@@ -1,6 +1,13 @@
 ﻿#include "common/const.h"
 #include "database/pgConnPool.h"
 
+struct UserInfo {
+	int uid;	// tips: 以后可能用UUID或者雪花算法
+	std::string name;
+	std::string email;
+	std::string pwd;
+};
+
 /**
  * @brief Pgsql数据访问对象
  */
@@ -23,6 +30,15 @@ public:
 	 * @return 
 	 */
 	int regUserTransaction(const std::string& name, const std::string& email, const std::string& pass);
+	/**
+	 * @brief 检查密码，获取用户信息
+	 * @param name 
+	 * @param pwd 
+	 * @param info 
+	 * @return 
+	 */
+	bool checkPwdFromName(const std::string& name, const std::string& pwd, UserInfo& info);
+	bool checkPwdFromEmail(const std::string& email, const std::string& pwd, UserInfo& info);
 private:
 	std::unique_ptr<PgConnPool> _pool;
 };

@@ -2,6 +2,8 @@
 #define LOGINDIALOG_H
 
 #include <QDialog>
+#include "global.h"
+
 
 /******************************************************************************
  *
@@ -31,8 +33,21 @@ signals:
 private slots:
     void on_register_button_clicked();
 
+    void on_login_button_clicked();
+    void slot_log_mod_finish(ReqId id, QString res, ErrorCodes err);
+
+private:
+    void initHttpHandler();
+    void showTip(QString payload, bool code);
+    void addTipErr(TipErr err, QString tips);
+    void delTipErr(TipErr err);
+    bool checkNameValid();
+    bool checkPasswordValid();
+
 private:
     Ui::LoginDialog *ui;
+    QMap<TipErr, QString> _tip_errs;
+    QMap<ReqId, std::function<void(QJsonObject)>> _handlers;
 };
 
 #endif // LOGINDIALOG_H

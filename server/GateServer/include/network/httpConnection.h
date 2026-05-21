@@ -12,7 +12,6 @@
 // 注意:
 // 1、任务4的时候会根据不同的任务会生成不同的响应体, 为了方便+, 不过代码架构看起来耦合度高
 
-
 class HttpConnection : public std::enable_shared_from_this<HttpConnection>
 {
 public:
@@ -43,4 +42,3 @@ private:
 	std::string _get_url;
 	std::unordered_map < std::string, std::string> _get_params;
 };
-

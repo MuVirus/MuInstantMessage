@@ -7,7 +7,7 @@ VarifyGrpcClient::VarifyGrpcClient() {
 	ConfigManager& config = Singleton<ConfigManager>::getInstance();
 	std::string host = config["VarifyServer"]["Host"];
 	std::string port = config["VarifyServer"]["Port"];
-	_conn = std::make_unique<RPCConPool>(host, port, 5);
+	_conn = std::make_unique<VarifyGrpcConPool>(host, port, 5);
 }
 
 VarifyGrpcClient::~VarifyGrpcClient() {
