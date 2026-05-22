@@ -1,0 +1,11 @@
+{
+  "email": {
+    "user": "15027069743@163.com",
+    "pass": "your_stmp_password"
+  },
+  "redis": {
+    "host": "127.0.0.1",
+    "port": 6379,
+    "passwd": "your_redis_password"
+  }
+}
