@@ -12,6 +12,13 @@
 #include <QDir>
 #include <QFile>
 #include <QSettings>
+#include <QPointer>
+#include <QPixmap>
+#include <QRandomGenerator>
+#include <QListWidgetItem>
+#include <QEvent>
+#include <QWheelEvent>
+#include <QScrollBar>
 
 class global
 {
@@ -50,6 +57,22 @@ enum TipErr{
     TIP_PWD_CONFIRM = 4,    // 密码确认
     TIP_VARIFY_ERR = 5, // 验证
     TIP_USER_ERR = 6,    // 用户名
+};
+
+// 侧边栏功能/模式
+enum class SideBarMode {
+    MessageMode,    // 消息模式
+    ContactListMode,    // 通讯录模式
+    // 收藏
+    // 朋友圈
+};
+
+// 消息模式下的item模式
+enum class MessageItemMode {
+    ChatUserItem,   // 聊天用户
+    // 公众号
+    // 运动
+    // 支付...
 };
 
 #endif // GLOBAL_H

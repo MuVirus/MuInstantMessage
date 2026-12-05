@@ -2,5 +2,11 @@
     <qresource prefix="/">
         <file>res/login_img.png</file>
         <file>style/stylesheet.qss</file>
+        <file>res/avator/coor.jpeg</file>
+        <file>res/avator/girl.jpeg</file>
+        <file>res/avator/girl2.jpeg</file>
+        <file>res/avator/man.jpeg</file>
+        <file>res/avator/yer.jpeg</file>
+        <file>res/avator/zhongzhi.jpeg</file>
     </qresource>
 </RCC>

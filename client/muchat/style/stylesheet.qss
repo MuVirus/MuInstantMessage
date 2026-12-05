@@ -17,3 +17,11 @@ background-color:rgb(255,255,255)
 #err_tip[state='err']{
     color:red;
 }
+
+QWidget#sider_bar{
+    background-color:rgb(220, 220, 225);
+}
+
+#ChatDialog{
+    background-color:rgb(220, 220, 225);
+}

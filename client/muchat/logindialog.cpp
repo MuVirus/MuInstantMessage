@@ -30,6 +30,9 @@ void LoginDialog::on_register_button_clicked()
 
 void LoginDialog::on_login_button_clicked()
 {
+    emit switchChat();
+    return;
+
     if(!(checkPasswordValid() &&
          checkNameValid())) {
         return;
@@ -83,6 +86,8 @@ void LoginDialog::initHttpHandler()
         qDebug() << "chatserver address: " << address << ", token: " << token;
 
         showTip(tr("登录成功"), true);
+
+        emit switchChat();
     });
 }
 

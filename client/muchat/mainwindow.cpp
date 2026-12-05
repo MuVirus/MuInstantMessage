@@ -18,6 +18,8 @@ MainWindow::MainWindow(QWidget *parent)
     // === 初始化UI
     // 1、MainWindow
     ui->setupUi(this);
+
+    setWindowFlags(Qt::FramelessWindowHint | Qt::WindowSystemMenuHint | Qt::WindowMinMaxButtonsHint);
     // 2、添加登录对话框（默认显示）
     _loginDialog = new LoginDialog(this);
     _loginDialog->setWindowFlags(Qt::Widget | Qt::FramelessWindowHint);
@@ -26,7 +28,8 @@ MainWindow::MainWindow(QWidget *parent)
     // === 连接信号槽
     // 登录界面->注册界面
     connect(_loginDialog, &LoginDialog::switchRegister, this, &MainWindow::SlotSwitchReg);
-
+    // 登录界面->聊天界面
+    connect(_loginDialog, &LoginDialog::switchChat, this, &MainWindow::SlotSwitchChat);
 }
 
 MainWindow::~MainWindow()
@@ -54,7 +57,6 @@ void MainWindow::SlotSwitchReg()
     connect(_registerDialog, &RegisterDialog::swtichLogin, this, &MainWindow::SlotSwitchLogin);
 }
 
-// tips: 有问题
 void MainWindow::SlotSwitchLogin()
 {
     _loginDialog = new LoginDialog(this);
@@ -67,4 +69,24 @@ void MainWindow::SlotSwitchLogin()
 
     // 登录界面->注册界面
     connect(_loginDialog, &LoginDialog::switchRegister, this, &MainWindow::SlotSwitchReg);
+    // 登录界面->聊天界面
+    connect(_loginDialog, &LoginDialog::switchChat, this, &MainWindow::SlotSwitchChat);
+}
+
+void MainWindow::SlotSwitchChat()
+{
+    _chatDialog = new ChatDialog();
+    this->resize(_chatDialog->size());
+    this->setMinimumSize(_chatDialog->minimumSize());
+    this->setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
+    _chatDialog->setWindowFlags(Qt::Widget | Qt::FramelessWindowHint);
+    _chatDialog->hide();
+    setCentralWidget(_chatDialog);
+    if(_registerDialog)  {
+        _registerDialog->hide();
+    }
+    if(_loginDialog) {
+        _loginDialog->hide();
+    }
+    _chatDialog->show();
 }

@@ -29,10 +29,10 @@ public:
 
 signals:
     void switchRegister();
+    void switchChat();
 
 private slots:
     void on_register_button_clicked();
-
     void on_login_button_clicked();
     void slot_log_mod_finish(ReqId id, QString res, ErrorCodes err);
 

@@ -4,6 +4,7 @@
 #include <QMainWindow>
 #include "logindialog.h"
 #include "registerdialog.h"
+#include "chatdialog.h"
 
 // UI界面枚举
 enum class UIStatus {
@@ -30,10 +31,12 @@ public:
 public slots:
     void SlotSwitchReg();
     void SlotSwitchLogin();
+    void SlotSwitchChat();
 
 private:
     Ui::MainWindow *ui;
-    LoginDialog *_loginDialog;
-    RegisterDialog *_registerDialog;
+    QPointer<LoginDialog> _loginDialog;
+    QPointer<RegisterDialog> _registerDialog;
+    QPointer<ChatDialog> _chatDialog;
 };
 #endif // MAINWINDOW_H
