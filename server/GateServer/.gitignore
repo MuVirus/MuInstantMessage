@@ -1,4 +1,5 @@
 vs2022_build/
+zed_build/
 .vscode/
 build/
 cmake-build-debug-visual-studio/
